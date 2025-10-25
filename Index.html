@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindTrack - Personal Wellness Tracker</title>
+    <style>
+        :root {
+            --color-primary: #21808d;
+            --color-primary-hover: #1d7480;
+            --color-background: #fcfcf9;
+            --color-surface: #fffffe;
+            --color-text: #13343b;
+            --color-text-secondary: #626c71;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-success: #21808d;
+            --color-success-bg: rgba(33, 128, 141, 0.15);
+            --color-gray-200: #f5f5f5;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-24: 24px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: #1f2121;
+                --color-surface: #262828;
+                --color-text: #f5f5f5;
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-primary: #32b8c6;
+                --color-primary-hover: #2da6b2;
+                --color-success-bg: rgba(50, 184, 198, 0.15);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            color: var(--color-primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .motivational-message {
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .habit-section {
+            background: var(--color-surface);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .habit-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .habit-input-group input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-text-secondary);
+        }
+
+        .habit-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            transition: all 0.3s ease;
+        }
+
+        .habit-item:hover {
+            border-color: var(--color-primary);
+        }
+
+        .habit-info {
+            flex: 1;
+        }
+
+        .habit-name {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .habit-streak {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .habit-streak.active {
+            color: var(--color-success);
+            font-weight: 500;
+        }
+
+        .habit-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .check-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--color-border);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .check-btn.completed {
+            background: var(--color-success);
+            border-color: var(--color-success);
+        }
+
+        .check-btn.completed::after {
+            content: '✓';
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .delete-btn {
+            background: #ff5459;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-size: 0.85rem;
+        }
+
+        .calendar-day-label {
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            background: none;
+            border: none;
+        }
+
+        .calendar-day.completed {
+            background: var(--color-success-bg);
+            border-color: var(--color-success);
+        }
+
+        .calendar-day.today {
+            border: 2px solid var(--color-primary);
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--color-background);
+            padding: 20px;
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .habit-input-group {
+                flex-direction: column;
+            }
+
+            .calendar {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 4px;
+            }
+
+            .calendar-day {
+                font-size: 0.7rem;
+                padding: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌟 MindTrack</h1>
+            <p>Your Personal Wellness & Habit Tracker</p>
+            <p class="motivational-message" id="motivationalMessage">Building better habits, one day at a time!</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="tab-btn" onclick="switchTab('calendar')">📅 Calendar</button>
+            <button class="tab-btn" onclick="switchTab('stats')">📈 Statistics</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="habit-section">
+                <h2>Add New Habit</h2>
+                <div class="habit-input-group">
+                    <input type="text" id="habitInput" placeholder="Enter a new habit (e.g., Drink 8 glasses of water)" maxlength="50">
+                    <button class="btn" onclick="addHabit()">Add Habit</button>
+                </div>
+            </div>
+
+            <div class="habit-section">
+                <h2>Today's Habits</h2>
+                <div id="habitList" class="habit-list"></div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="calendar" class="tab-content">
+            <div class="habit-section">
+                <h2>Habit Calendar - Last 28 Days</h2>
+                <div id="calendarView" class="calendar"></div>
+            </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="stats" class="tab-content">
+            <div class="habit-section">
+                <h2>Your Progress</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalHabits">0</div>
+                        <div class="stat-label">Total Habits</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completedToday">0</div>
+                        <div class="stat-label">Completed Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="currentStreak">0</div>
+                        <div class="stat-label">Current Streak (Days)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completionRate">0%</div>
+                        <div class="stat-label">Completion Rate (7 Days)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Motivational messages array
+        const motivationalMessages = [
+            "You're doing amazing! Keep it up! 💪",
+            "Small steps lead to big changes! 🌱",
+            "Consistency is the key to success! 🔑",
+            "Believe in yourself - you've got this! ⭐",
+            "Every day is a new opportunity! 🌅",
+            "Progress, not perfection! 🎯",
+            "Your future self will thank you! 🙏",
+            "One habit at a time, one day at a time! 📆",
+            "Building a better you, daily! 🚀",
+            "Stay committed to your goals! 💯"
+        ];
+
+        // Initialize app
+        let habits = JSON.parse(localStorage.getItem('habits')) || [];
+        let completions = JSON.parse(localStorage.getItem('completions')) || {};
+
+        function saveData() {
+            localStorage.setItem('habits', JSON.stringify(habits));
+            localStorage.setItem('completions', JSON.stringify(completions));
+        }
+
+        function getTodayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const habitName = input.value.trim();
+            
+            if (habitName === '') {
+                alert('Please enter a habit name!');
+                return;
+            }
+
+            const habit = {
+                id: Date.now(),
+                name: habitName,
+                createdAt: getTodayDate(),
+                streak: 0
+            };
+
+            habits.push(habit);
+            saveData();
+            input.value = '';
+            renderHabits();
+            updateStats();
+        }
+
+        function deleteHabit(habitId) {
+            if (confirm('Are you sure you want to delete this habit?')) {
+                habits = habits.filter(h => h.id !== habitId);
+                // Clean up completions for this habit
+                Object.keys(completions).forEach(date => {
+                    if (completions[date][habitId]) {
+                        delete completions[date][habitId];
+                    }
+                });
+                saveData();
+                renderHabits();
+                updateStats();
+            }
+        }
+
+        function toggleHabit(habitId) {
+            const today = getTodayDate();
+            
+            if (!completions[today]) {
+                completions[today] = {};
+            }
+
+            completions[today][habitId] = !completions[today][habitId];
+            
+            // Update streak
+            const habit = habits.find(h => h.id === habitId);
+            if (habit) {
+                habit.streak = calculateStreak(habitId);
+            }
+
+            saveData();
+            renderHabits();
+            updateStats();
+            renderCalendar();
+        }
+
+        function isHabitCompletedToday(habitId) {
+            const today = getTodayDate();
+            return completions[today] && completions[today][habitId];
+        }
+
+        function calculateStreak(habitId) {
+            let streak = 0;
+            let date = new Date();
+            
+            while (true) {
+                const dateStr = date.toISOString().split('T')[0];
+                if (completions[dateStr] && completions[dateStr][habitId]) {
+                    streak++;
+                    date.setDate(date.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+            
+            return streak;
+        }
+
+        function renderHabits() {
+            const habitList = document.getElementById('habitList');
+            
+            if (habits.length === 0) {
+                habitList.innerHTML = '<p style="text-align: center; color: var(--color-text-secondary); padding: 20px;">No habits yet. Add one above to get started! 🌱</p>';
+                return;
+            }
+
+            habitList.innerHTML = habits.map(habit => {
+                const completed = isHabitCompletedToday(habit.id);
+                const streak = calculateStreak(habit.id);
+                
+                return `
+                    <div class="habit-item">
+                        <div class="habit-info">
+                            <div class="habit-name">${habit.name}</div>
+                            <div class="habit-streak ${streak > 0 ? 'active' : ''}">
+                                ${streak > 0 ? `🔥 ${streak} day streak!` : 'Start your streak today!'}
+                            </div>
+                        </div>
+                        <div class="habit-actions">
+                            <button class="check-btn ${completed ? 'completed' : ''}" 
+                                    onclick="toggleHabit(${habit.id})"
+                                    title="${completed ? 'Mark as incomplete' : 'Mark as complete'}">
+                            </button>
+                            <button class="delete-btn" onclick="deleteHabit(${habit.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCalendar() {
+            const calendarView = document.getElementById('calendarView');
+            const today = new Date();
+            const daysToShow = 28;
+            
+            // Add day labels
+            const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            let calendarHTML = dayLabels.map(day => 
+                `<div class="calendar-day calendar-day-label">${day}</div>`
+            ).join('');
+
+            // Calculate start date (28 days ago)
+            const startDate = new Date(today);
+            startDate.setDate(today.getDate() - daysToShow + 1);
+
+            // Add empty cells to align with correct day of week
+            const startDayOfWeek = startDate.getDay();
+            for (let i = 0; i < startDayOfWeek; i++) {
+                calendarHTML += '<div class="calendar-day"></div>';
+            }
+
+            // Generate calendar days
+            for (let i = 0; i < daysToShow; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                const dateStr = date.toISOString().split('T')[0];
+                const todayStr = today.toISOString().split('T')[0];
+                
+                // Check if any habit was completed on this day
+                const hasCompletions = completions[dateStr] && 
+                    Object.values(completions[dateStr]).some(completed => completed);
+                
+                const isToday = dateStr === todayStr;
+                const dayNum = date.getDate();
+                
+                calendarHTML += `
+                    <div class="calendar-day ${hasCompletions ? 'completed' : ''} ${isToday ? 'today' : ''}">
+                        <div>${dayNum}</div>
+                    </div>
+                `;
+            }
+
+            calendarView.innerHTML = calendarHTML;
+        }
+
+        function updateStats() {
+            const today = getTodayDate();
+            const completedToday = completions[today] 
+                ? Object.values(completions[today]).filter(c => c).length 
+                : 0;
+
+            // Calculate max streak
+            let maxStreak = 0;
+            habits.forEach(habit => {
+                const streak = calculateStreak(habit.id);
+                if (streak > maxStreak) maxStreak = streak;
+            });
+
+            // Calculate 7-day completion rate
+            let totalPossible = 0;
+            let totalCompleted = 0;
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                habits.forEach(habit => {
+                    const createdDate = new Date(habit.createdAt);
+                    if (date >= createdDate) {
+                        totalPossible++;
+                        if (completions[dateStr] && completions[dateStr][habit.id]) {
+                            totalCompleted++;
+                        }
+                    }
+                });
+            }
+
+            const completionRate = totalPossible > 0 
+                ? Math.round((totalCompleted / totalPossible) * 100) 
+                : 0;
+
+            document.getElementById('totalHabits').textContent = habits.length;
+            document.getElementById('completedToday').textContent = completedToday;
+            document.getElementById('currentStreak').textContent = maxStreak;
+            document.getElementById('completionRate').textContent = completionRate + '%';
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Render calendar when switching to calendar tab
+            if (tabName === 'calendar') {
+                renderCalendar();
+            }
+        }
+
+        function showRandomMotivationalMessage() {
+            const message = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+            document.getElementById('motivationalMessage').textContent = message;
+        }
+
+        // Handle Enter key in input
+        document.getElementById('habitInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addHabit();
+            }
+        });
+
+        // Initialize app on load
+        window.addEventListener('load', function() {
+            renderHabits();
+            updateStats();
+            renderCalendar();
+            showRandomMotivationalMessage();
+            
+            // Rotate motivational message every 10 seconds
+            setInterval(showRandomMotivationalMessage, 10000);
+        });
+    </script>
+</body>
+</html>
